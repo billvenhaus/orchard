@@ -44,7 +44,10 @@ public static class TouchWireProtocol
             return false;
         }
 
-        int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out batteryPercent);
+        if (!int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out batteryPercent))
+        {
+            batteryPercent = -1;
+        }
         isConnected = parts[4] == "1";
 
         if (parts.Length >= 9)
