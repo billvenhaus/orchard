@@ -11,7 +11,8 @@
   elevated. The script downloads the official release pinned in
   [`driver-pins.json`](../drivers/trackpad/driver-pins.json), checks the SHA-256 and the Microsoft signer,
   checks for conflicting drivers/utilities and installs with `pnputil`. It downloads only on that button.
-  Orchard downloads the Bluetooth mouse service separately on request. App updates never install a driver.
+  (Orchard also checks for app updates and downloads the Bluetooth mouse service on request; see
+  [development.md](development.md). Updates never install a driver.)
 - The scripts are embedded in Orchard.exe. To start them, Orchard writes them to a temp folder; the
   elevated PowerShell copies them into a new folder under `%SystemRoot%\Temp`, checks the SHA-256 Orchard
   computed from its embedded copy, and only then runs them (`ElevatedScriptCommand`, unit-tested
@@ -59,10 +60,15 @@ property, which v2.3 fills for Bluetooth.
   connected Lightning Bluetooth mouse and uses its own settings window, tray and battery alerts.
   The [integrated input engine](../src/Orchard/Vendor/OpenMagicMouse) handles scrolling and gestures.
 
-## Magic Mouse: experimental USB driver
+## Magic Mouse: USB driver, not offered in the app
 
-The [USB driver](../drivers/magicmouse) uses UMDF 2 for touch scrolling, middle click and Back/Forward.
-Its own script installs a package signed per PC. See the [USB driver notes](magic-mouse-driver.md).
+[`drivers/magicmouse`](../drivers/magicmouse) is a user-mode (UMDF 2) driver that adds touch scrolling,
+middle click and Back/Forward when the mouse is on a USB cable. It installs by script, signed per PC like
+the globe key driver; the app does not offer it yet. Over Bluetooth, ordinary HID access cannot read the
+oversized touch reports or send the `F1 02 01` mode switch with the stock descriptor. The experimental
+driver would need a Microsoft-signed kernel filter for direct Bluetooth access. The OpenMagicMouse service
+above uses Windows Bluetooth tracing with the Apple mouse driver. Details:
+[magic-mouse-driver.md](magic-mouse-driver.md).
 
 ## Magic Keyboard Fn
 

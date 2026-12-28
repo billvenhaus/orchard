@@ -165,7 +165,7 @@ maintainer already signs drivers, is the free route.
 
 The trackpad drivers show the same split this driver hits: UMDF is enough on USB, and Bluetooth
 needs a kernel filter for direct access. The OpenMagicMouse integration uses Windows Bluetooth tracing with the Apple mouse driver.
-No code from any of these projects was used. Orchard is MIT, and most of them are GPL or carry no licence.
+The experimental USB driver uses no code from the projects in the table. Orchard is MIT, and most of those projects are GPL or carry no licence.
 
 ## Install
 

@@ -627,9 +627,9 @@
       <div class="feature">
         <div class="copy">
           <p class="eyebrow">Magic Mouse</p>
-          <h2>Scroll with momentum.</h2>
-          <p class="sub">Get coasting, configurable gestures and battery readings for the Lightning Magic Mouse 2 over Bluetooth.</p>
-          <p class="note">Powered by <a href="https://github.com/haikieudng-cyber/OpenMagicMouse">OpenMagicMouse</a> in the <a href="https://github.com/billvenhaus/orchard#build-and-run">fork's x64 Windows build</a>.</p>
+          <h2>Know when to charge it.</h2>
+          <p class="sub">Your Magic Mouse's battery, next to your keyboard and trackpad.</p>
+          <p class="note">On x64 Windows, one click sets up Bluetooth momentum scrolling and gestures for the Lightning Magic Mouse 2 with <a href="https://github.com/haikieudng-cyber/OpenMagicMouse">OpenMagicMouse</a>.</p>
         </div>
         <div class="ow-host" data-start="mouse"></div>
       </div>
@@ -944,6 +944,7 @@
           p('ow-body', 'The OpenMagicMouse service is set up.', ' style="margin-top:2px"') +
           p('ow-hint', 'Bluetooth scrolling and gestures use ' + link('OpenMagicMouse', 'https://github.com/haikieudng-cyber/OpenMagicMouse') +
             ' by the OpenMagicMouse Contributors (MIT).', ' style="margin-top:4px"') + '</div>') +
+        sec('Supported') + para('Pointer, left and right click, battery level.') +
         sec('Scrolling') + card(sw('mouse-enabled', 'Enable scrolling and gestures') +
           sw('mouse-smooth', 'Smooth scrolling with momentum') + sw('mouse-natural', 'Natural scrolling')));
     }

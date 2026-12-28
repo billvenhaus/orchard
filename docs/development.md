@@ -9,6 +9,7 @@ dotnet build Orchard.slnx
 dotnet test Orchard.slnx
 # single-file, self-contained release exe
 dotnet publish src/Orchard -c Release -r win-x64 -o publish
+.\publish\Orchard.exe
 # the release zips, checksums and notes, as CI makes them (does not publish anything)
 pwsh tools/release.ps1 -Runtimes win-x64
 ```
@@ -112,8 +113,7 @@ Authenticode-signed; `gh attestation verify` checks a download against the relea
 `src/Orchard/Platform/Update*.cs`, `src/Orchard/UI/UpdatePrompt.cs`, `src/Orchard.Core/Updates`.
 
 Network access in Orchard consists of the app update check and download, plus on-request downloads for the
-trackpad driver and Bluetooth mouse service. To try this fork, launch the source build from its publish folder.
-The installed updater points to the upstream repository.
+trackpad driver and Bluetooth mouse service.
 
 ## Installer
 
