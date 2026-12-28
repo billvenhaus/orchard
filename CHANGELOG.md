@@ -5,6 +5,8 @@ Release notes for each version. `tools/release.ps1` uses the section that matche
 
 ## [Unreleased]
 
+- Mouse tab: set up Bluetooth momentum scrolling, battery reporting and configurable gestures for the Lightning Magic Mouse 2 on x64 Windows. Setup verifies and installs the official OpenMagicMouse background service on request. Existing OpenMagicMouse users can migrate their settings and retire its separate tray UI from Orchard.
+
 ## [0.5.10] - 2026-12-23
 
 Orchard starts faster, uses less memory, and follows your time zone when you travel.
