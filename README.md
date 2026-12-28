@@ -27,6 +27,8 @@
 - **Private**: no account, no telemetry.
 - **Updates itself** quietly. Turn it off in About.
 
+For Bluetooth scrolling and gestures on the Lightning Magic Mouse 2, open the Mouse page on x64 Windows and choose **Set up Bluetooth scrolling**. Setup downloads the pinned OpenMagicMouse release for its background service. Orchard uses the OpenMagicMouse input engine and displays its controls in the Mouse page. Existing OpenMagicMouse users can move their controls into Orchard from the same page.
+
 ## Install
 
 1. Download **[Orchard-Setup.exe](https://github.com/jiaweing/orchard/releases/latest/download/Orchard-Setup.exe)** (Intel, AMD and Arm).

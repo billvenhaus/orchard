@@ -31,6 +31,7 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
     private Action? balloonClicked;
     private Icon icon;
     private SettingsWindow? form;
+    private MagicMouseRuntime? mouseRuntime;
     private BatteryFlyout? flyout;
     private UpdatePrompt? updatePrompt;
     private Version? offeredVersion;
@@ -62,6 +63,7 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
         brightness.Error += msg => ui.Post(_ => form?.AppendDiagnostic(msg), null);
         input.Start();
         input.SetPaused(Settings.Paused);
+        mouseRuntime = MagicMouseRuntime.TryStart();
 
         ContextMenuStrip menu = TrayMenu.Create(
             ShowSettings,
@@ -158,6 +160,8 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
     public bool HookInstalled => input.HookInstalled;
 
     public bool IsPreview => false;
+    public MagicMouseRuntime? MouseRuntime => mouseRuntime;
+    public void RefreshMouseRuntime() => mouseRuntime ??= MagicMouseRuntime.TryStart();
 
     public string SettingsPathText => SettingsStore.DefaultPath;
 
@@ -179,6 +183,7 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
         settingsStamp = SettingsFileStamp.Read(store.FilePath);
         input.Configure(Settings.Keyboard);
         input.SetPaused(Settings.Paused);
+        mouseRuntime = MagicMouseRuntime.TryStart();
         pauseItem.Checked = Settings.Paused;
         fkeysItem.Checked = Settings.Keyboard.UseStandardFunctionKeys;
         UpdateTooltip();
@@ -301,6 +306,7 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
             wpfTimer.Dispose();
             updater.Dispose();
             rescanDebounce.Dispose();
+            mouseRuntime?.Dispose();
             input.Dispose();
             tray.Dispose();
             icon.Dispose();
@@ -335,6 +341,7 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
         Theme.MicaEnabled = Settings.Mica;
         input.Configure(Settings.Keyboard);
         input.SetPaused(Settings.Paused);
+        mouseRuntime = MagicMouseRuntime.TryStart();
         pauseItem.Checked = Settings.Paused;
         fkeysItem.Checked = Settings.Keyboard.UseStandardFunctionKeys;
         TrySetAutoStart(Settings.StartWithWindows);

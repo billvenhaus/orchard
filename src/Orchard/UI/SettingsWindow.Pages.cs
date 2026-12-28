@@ -406,21 +406,6 @@ internal sealed partial class SettingsWindow
         return SwitchRow(text, hint, toggle);
     }
 
-    private FrameworkElement MousePage()
-    {
-        var status = new StackPanel { Margin = new Thickness(20, 10, 20, 10) };
-        status.Children.Add(mouseStatus);
-        return Page(
-            "Mouse",
-            "What Orchard does for a Magic Mouse.",
-            Section("Magic Mouse"),
-            CardAround(status),
-            Section("Supported"),
-            Card(Paragraph("Pointer, left and right click, battery level.")),
-            Section("Not supported"),
-            Card(Paragraph("Scrolling, swipes and middle click.")));
-    }
-
     private FrameworkElement DiagnosticsPage()
     {
         liveEvents = Switch();
