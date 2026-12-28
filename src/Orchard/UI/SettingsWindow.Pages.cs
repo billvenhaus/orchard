@@ -473,6 +473,9 @@ internal sealed partial class SettingsWindow
         links.Children.Add(changelog);
         links.Children.Add(project);
         links.Children.Add(driverLink);
+        TextBlock mouseLink = Text(string.Empty, "Body");
+        mouseLink.Inlines.Add(Link("github.com/haikieudng-cyber/OpenMagicMouse", OpenMagicMouseProjectUrl));
+        links.Children.Add(WithMargin(mouseLink, new Thickness(0, 6, 0, 0)));
 
         var stack = new StackPanel { Margin = new Thickness(28, 22, 20, 28) };
         stack.Children.Add(mark);
@@ -483,9 +486,11 @@ internal sealed partial class SettingsWindow
         stack.Children.Add(Section("Independent project"));
         stack.Children.Add(Card(Paragraph("Not affiliated with Apple Inc. Apple, Magic Keyboard, Magic Trackpad and Magic Mouse are trademarks of Apple Inc.")));
         stack.Children.Add(Section("Privacy"));
-        stack.Children.Add(Card(Paragraph("No telemetry, no account. Orchard only goes online to check GitHub for updates and to download the trackpad driver when you install it. Settings are in " + app.SettingsPathText + ".")));
+        stack.Children.Add(Card(Paragraph("No telemetry, no account. Orchard only goes online to check GitHub for updates and to download the trackpad driver or Bluetooth mouse service when you set them up. Settings are in " + app.SettingsPathText + ".")));
         stack.Children.Add(Section("Trackpad driver"));
         stack.Children.Add(Card(Paragraph("MagicTrackpad2ForWindows by Vito Plantamura and Bingxing Wang (GPL-2.0, based on imbushuo's mac-precision-touchpad). Downloaded from its official release when you install it, and checked before use.")));
+        stack.Children.Add(Section("Bluetooth mouse service"));
+        stack.Children.Add(Card(Paragraph("OpenMagicMouse by the OpenMagicMouse Contributors (MIT). Orchard integrates its scroll and gesture engine and downloads the service from the official release during setup.")));
         stack.Children.Add(Section("Links"));
         stack.Children.Add(CardAround(links));
 

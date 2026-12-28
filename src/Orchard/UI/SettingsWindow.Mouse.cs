@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using OpenMagicMouse.Models;
 using Orchard.Core.Devices;
 using Orchard.Core.Drivers;
@@ -15,6 +16,8 @@ namespace Orchard.UI;
 
 internal sealed partial class SettingsWindow
 {
+    private const string OpenMagicMouseProjectUrl = "https://github.com/haikieudng-cyber/OpenMagicMouse";
+
     private readonly Button mouseSetup = Btn("Set up Bluetooth scrolling…", "BtnPrimary");
     private readonly TextBlock mouseSetupStatus = Text(string.Empty, "Body");
     private readonly TextBlock mouseSetupResult = Text(string.Empty, "Hint");
@@ -24,26 +27,26 @@ internal sealed partial class SettingsWindow
 
     private FrameworkElement MousePage()
     {
-        var status = new StackPanel { Margin = new Thickness(20, 10, 20, 10) };
-        status.Children.Add(mouseStatus);
+        TextBlock credit = Text(string.Empty, "Hint");
+        credit.Inlines.Add(new Run("Bluetooth scrolling and gestures use "));
+        credit.Inlines.Add(Link("OpenMagicMouse", OpenMagicMouseProjectUrl));
+        credit.Inlines.Add(new Run(" by the OpenMagicMouse Contributors (MIT). Setup downloads its background service from the official GitHub release."));
 
-        var setup = new StackPanel { Margin = new Thickness(20, 12, 20, 12) };
-        setup.Children.Add(mouseSetupStatus);
-        mouseSetup.Margin = new Thickness(0, 10, 0, 0);
-        mouseSetup.HorizontalAlignment = HorizontalAlignment.Left;
         mouseSetup.Click += async (_, _) => await SetUpBluetoothMouseAsync();
-        setup.Children.Add(mouseSetup);
-        mouseSetupResult.Margin = new Thickness(0, 6, 0, 0);
-        setup.Children.Add(mouseSetupResult);
+        var service = new StackPanel { Margin = new Thickness(20, 10, 20, 10) };
+        service.Children.Add(mouseStatus);
+        service.Children.Add(WithMargin(mouseSetupStatus, new Thickness(0, 2, 0, 0)));
+        mouseSetup.HorizontalAlignment = HorizontalAlignment.Left;
+        service.Children.Add(WithMargin(mouseSetup, new Thickness(0, 14, 0, 0)));
+        service.Children.Add(WithMargin(mouseSetupResult, new Thickness(0, 10, 0, 0)));
+        service.Children.Add(WithMargin(credit, new Thickness(0, 4, 0, 0)));
 
         return Page(
             "Mouse",
-            "Configure your Bluetooth Magic Mouse.",
-            Section("Magic Mouse"),
-            CardAround(status),
-            Section("Bluetooth scrolling and gestures"),
-            CardAround(setup),
-            CardAround(mouseControls));
+            "Scrolling and gestures for a Bluetooth Magic Mouse.",
+            Section("Bluetooth mouse service"),
+            CardAround(service),
+            mouseControls);
     }
 
     private bool CanInstallMouseCompanion =>
@@ -56,13 +59,14 @@ internal sealed partial class SettingsWindow
         MagicMouseRuntime? engine = app.MouseRuntime;
         bool installed = !app.IsPreview && OpenMagicMouseCompanion.IsInstalled;
         mouseSetupStatus.Text = engine is not null
-            ? "Orchard handles scrolling and gestures through the Bluetooth mouse service."
+            ? "The OpenMagicMouse service is set up."
             : installed
-                ? "Use the installed mouse service and bring your existing settings into Orchard."
+                ? "OpenMagicMouse is installed. Move its controls into Orchard to use your existing settings."
                 : "Pair a Lightning Magic Mouse 2 over Bluetooth on x64 Windows to set up momentum scrolling and gestures.";
         mouseSetup.Content = installed ? "Move mouse controls into Orchard…" : "Set up Bluetooth scrolling…";
         mouseSetup.Visibility = engine is null ? Visibility.Visible : Visibility.Collapsed;
         mouseSetup.IsEnabled = !app.IsPreview && !mouseSetupRunning && (installed || CanInstallMouseCompanion);
+        mouseSetupResult.Visibility = string.IsNullOrEmpty(mouseSetupResult.Text) ? Visibility.Collapsed : Visibility.Visible;
         mouseControls.Visibility = engine is null ? Visibility.Collapsed : Visibility.Visible;
         if (engine is not null && mouseControlsRuntime != engine)
         {
@@ -86,8 +90,8 @@ internal sealed partial class SettingsWindow
             }
 
             mouseSetupRunning = true;
-            RefreshMouseCompanion();
             mouseSetupResult.Text = adoptExisting ? "Moving mouse controls into Orchard…" : "Downloading and installing… See the PowerShell window.";
+            RefreshMouseCompanion();
             int code = await OpenMagicMouseCompanion.InstallAsync(adoptExisting);
             if (code == DriverScriptResult.Ok && adoptExisting)
             {
@@ -118,11 +122,20 @@ internal sealed partial class SettingsWindow
     private void BuildMouseControls(MagicMouseRuntime engine)
     {
         mouseControls.Children.Clear();
+        var scrolling = new StackPanel();
+        var gestures = new StackPanel();
+        mouseControls.Children.Add(Section("Scrolling"));
+        mouseControls.Children.Add(CardAround(scrolling));
+        mouseControls.Children.Add(Section("Gestures"));
+        mouseControls.Children.Add(CardAround(gestures));
+
+        StackPanel rows = scrolling;
         GestureConfig config = engine.Config;
         AddMouseSwitch("Enable scrolling and gestures", config.Enabled, value => config.Enabled = value);
         AddMouseSwitch("Smooth scrolling with momentum", config.SmoothScrollEnabled, value => config.SmoothScrollEnabled = value);
         AddMouseSwitch("Natural scrolling", config.NaturalScroll, value => config.NaturalScroll = value);
         AddMouseSlider("Scroll speed", config.ScrollSpeed, 0.4, 2.2, value => config.ScrollSpeed = value);
+        rows = gestures;
         AddMouseSwitch("Natural two-finger swipe", config.NaturalTwoFingerSwipe, value => config.NaturalTwoFingerSwipe = value);
         AddMouseSlider("Gesture sensitivity", config.Sensitivity, 0.5, 2, value => config.Sensitivity = value);
         AddGestureChoice("Two-finger horizontal swipe", config.TwoFingerHorizontalAction, value => config.TwoFingerHorizontalAction = value,
@@ -152,7 +165,7 @@ internal sealed partial class SettingsWindow
 
             toggle.Checked += Change;
             toggle.Unchecked += Change;
-            mouseControls.Children.Add(SwitchRow(label, null, toggle));
+            rows.Children.Add(SwitchRow(label, null, toggle));
         }
 
         void AddMouseSlider(string label, double initial, double min, double max, Action<double> update)
@@ -173,38 +186,40 @@ internal sealed partial class SettingsWindow
                 valueText.Text = $"{e.NewValue:P0}";
                 engine.ApplySettings();
             };
-            mouseControls.Children.Add(Row(label, null, control));
+            rows.Children.Add(Row(label, null, control));
         }
 
         void AddGestureChoice(string label, string initial, Action<string> update, params string[] actions)
         {
-            var box = Select(190);
-            box.DisplayMemberPath = "Label";
-            box.SelectedValuePath = "Key";
-            box.ItemsSource = actions.Append("None").Select(key => new MouseGestureOption(key, key switch
+            var box = Select(235);
+            string[] keys = [.. actions, "None"];
+            foreach (string key in keys)
             {
-                "VirtualDesktop" => "Switch virtual desktops",
-                "BrowserBackForward" => "Browser back or forward",
-                "AltTab" => "Switch apps",
-                "TaskView" => "Task view",
-                "ShowDesktop" => "Show desktop",
-                "MiddleClick" => "Middle click",
-                "MaximizeWindow" => "Maximize window",
-                "MinimizeWindow" => "Minimize window",
-                _ => "Off",
-            }));
-            box.SelectedValue = initial;
+                box.Items.Add(key switch
+                {
+                    "VirtualDesktop" => "Switch virtual desktops",
+                    "BrowserBackForward" => "Browser back or forward",
+                    "AltTab" => "Switch apps",
+                    "TaskView" => "Task view",
+                    "ShowDesktop" => "Show desktop",
+                    "MiddleClick" => "Middle click",
+                    "MaximizeWindow" => "Maximize window",
+                    "MinimizeWindow" => "Minimize window",
+                    _ => "Off",
+                });
+            }
+
+            int selected = Array.FindIndex(keys, key => string.Equals(key, initial, StringComparison.OrdinalIgnoreCase));
+            box.SelectedIndex = selected >= 0 ? selected : keys.Length - 1;
             box.SelectionChanged += (_, _) =>
             {
-                if (box.SelectedValue is string key)
+                if (box.SelectedIndex >= 0)
                 {
-                    update(key);
+                    update(keys[box.SelectedIndex]);
                     engine.ApplySettings();
                 }
             };
-            mouseControls.Children.Add(Row(label, null, box));
+            rows.Children.Add(Row(label, null, box));
         }
     }
-
-    private sealed record MouseGestureOption(string Key, string Label);
 }
