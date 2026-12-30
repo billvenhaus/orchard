@@ -41,6 +41,9 @@ public static class KeyboardDriverSettings
     /// </summary>
     public static readonly IReadOnlyList<string> BluetoothHardwareIds = [@"HID\{00001124-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&0320&Col01"];
 
+    /// <summary>The Magic Keyboards with USB-C, which the driver installs on (keep in step with OrchardKeyboard.inf).</summary>
+    public static readonly IReadOnlyList<ushort> ProductIds = [0x0320, 0x0321, 0x0322];
+
     /// <summary>Reads a registry value the way the driver does. Unknown or missing values mean LeftCtrl.</summary>
     public static FnKeyMapping Parse(object? value) => value switch
     {

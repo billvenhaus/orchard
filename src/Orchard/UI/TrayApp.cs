@@ -44,6 +44,11 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
     // Loads WPF a moment after the start, so the first click on the tray icon does not wait for it either.
     private readonly System.Windows.Forms.Timer wpfTimer;
 
+    // "The globe key driver is not installed" (#95) waits a moment after the start, so it never replaces "Orchard updated".
+    private readonly Core.Drivers.DriverNotice driverNotice = new(Path.Combine(UpdateFiles.LocalAppData, "Orchard", "globe-driver-notice.txt"));
+    private readonly System.Windows.Forms.Timer driverNoticeTimer;
+    private bool driverNoticeReady;
+
     public TrayApp(SettingsStore store, EventWaitHandle showEvent, EventWaitHandle quitEvent, bool openSettings)
     {
         this.store = store;
@@ -129,6 +134,14 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
             WpfCulture.Prepare();
         };
         wpfTimer.Start();
+        driverNoticeTimer = new System.Windows.Forms.Timer { Interval = 20_000 };
+        driverNoticeTimer.Tick += (_, _) =>
+        {
+            driverNoticeTimer.Stop();
+            driverNoticeReady = true;
+            CheckDriverNotice();
+        };
+        driverNoticeTimer.Start();
         Microsoft.Win32.SystemEvents.TimeChanged += OnTimeChanged;
         OnUpdateChanged();
         ShowUpdatedNotice();
@@ -266,6 +279,7 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
 
                     Devices = t.Result;
                     CheckBatteries();
+                    CheckDriverNotice();
                     UpdateTooltip();
                 }
 
@@ -299,6 +313,7 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
             updateTimer.Dispose();
             settingsWatchTimer.Dispose();
             wpfTimer.Dispose();
+            driverNoticeTimer.Dispose();
             updater.Dispose();
             rescanDebounce.Dispose();
             input.Dispose();
@@ -381,6 +396,43 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
                     20_000,
                     "Globe key driver settings are missing",
                     "Windows kept the driver but not its settings. Click here to restore them from Orchard. Windows asks for administrator permission once.",
+                    ToolTipIcon.Info);
+            },
+            TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    /// <summary>
+    /// An Apple keyboard that needs the globe key driver is connected and the driver is not installed: say so, once per
+    /// keyboard model. A click opens the Keyboard page at the install button. While another notice shows, the next scan tries again.
+    /// </summary>
+    private void CheckDriverNotice()
+    {
+        List<ushort> keyboards = [.. Devices.Where(d => d.Kind == Core.Devices.AppleDeviceKind.Keyboard).Select(d => d.ProductId)];
+        if (!driverNoticeReady || balloonClicked is not null || !driverNotice.HasNew(keyboards))
+        {
+            return;
+        }
+
+        Task.Run(KeyboardDriverClient.Read).ContinueWith(
+            t =>
+            {
+                if (!t.IsCompletedSuccessfully
+                    || balloonClicked is not null
+                    || !driverNotice.ShouldShow(t.Result.Status, t.Result.Supported && t.Result.ScriptsFolder is not null, keyboards))
+                {
+                    return;
+                }
+
+                AppLog.Write("Globe key driver: not installed, said so in a tray notice");
+                balloonClicked = () =>
+                {
+                    ShowSettings();
+                    form?.ShowGlobeDriver();
+                };
+                tray.ShowBalloonTip(
+                    20_000,
+                    "Your globe key needs a driver",
+                    "Until it is installed, the globe key and the lock key do nothing. Click here to install it from Settings, Keyboard.",
                     ToolTipIcon.Info);
             },
             TaskScheduler.FromCurrentSynchronizationContext());

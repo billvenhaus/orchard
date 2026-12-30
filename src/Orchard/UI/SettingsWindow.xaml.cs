@@ -160,6 +160,13 @@ internal sealed partial class SettingsWindow : Window
         Activate();
     }
 
+    /// <summary>Open the Keyboard page with the globe key driver's install button in view.</summary>
+    public void ShowGlobeDriver()
+    {
+        Nav.SelectedItem = Nav.Items.OfType<ListBoxItem>().First(item => AutomationProperties.GetName(item) == "Keyboard");
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => installGlobe.BringIntoView());
+    }
+
     /// <summary>UI preview only: draw everything larger, as Windows does at a higher display scale.</summary>
     public void SetPreviewScale(double scale)
     {
