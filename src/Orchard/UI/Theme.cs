@@ -64,7 +64,7 @@ internal static class Theme
     /// <summary>Set by the UI preview to draw the solid Windows 10 look on Windows 11.</summary>
     public static bool ForceSolid { get; set; }
 
-    public static bool IsDark => ForceDark ?? !PersonalizeIsLight("AppsUseLightTheme", whenMissing: true);
+    public static bool IsDark => ForceDark ?? !PersonalizeFlag("AppsUseLightTheme", whenMissing: true);
 
     /// <summary>Mica through DWMWA_SYSTEMBACKDROP_TYPE needs Windows 11 22H2 (build 22621) or later.</summary>
     public static bool MicaSupported => !ForceSolid && Environment.OSVersion.Version.Build >= 22621;
@@ -100,7 +100,7 @@ internal static class Theme
     public static bool DrawsOwnCaption => ForceSolid || Environment.OSVersion.Version.Build < 22000;
 
     /// <summary>The taskbar's colour, which Windows sets apart from the app theme. Decides which tray icon is drawn.</summary>
-    public static bool TaskbarIsLight => PersonalizeIsLight("SystemUsesLightTheme", whenMissing: false);
+    public static bool TaskbarIsLight => PersonalizeFlag("SystemUsesLightTheme", whenMissing: false);
 
     /// <summary>Raised on the UI thread after Windows switched between light and dark.</summary>
     public static event Action? Changed;
@@ -302,6 +302,9 @@ internal static class Theme
         // The settings window's own background: clear over Mica, the solid colour without it.
         app.Resources["WindowBg"] = mica ? Frozen(0x00000000) : app.Resources["Bg"];
 
+        // The blur at the top of a scrolled page (PageScroller) follows Windows' "Transparency effects" switch.
+        app.Resources["VeilBlur"] = PersonalizeFlag("EnableTransparency", whenMissing: true) ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+
         // Cards and the active nav pill: a faint 0 1px 2px shadow in light, none in dark.
         app.Resources["CardShadow"] = dark ? null : CardShadow.Value;
     }
@@ -320,12 +323,12 @@ internal static class Theme
         return brush;
     }
 
-    private static bool PersonalizeIsLight(string valueName, bool whenMissing)
+    private static bool PersonalizeFlag(string valueName, bool whenMissing)
     {
         try
         {
             using RegistryKey? key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue(valueName) is int light ? light != 0 : whenMissing;
+            return key?.GetValue(valueName) is int value ? value != 0 : whenMissing;
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {

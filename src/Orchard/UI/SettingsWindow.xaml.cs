@@ -178,7 +178,8 @@ internal sealed partial class SettingsWindow : Window
     }
 
     /// <summary>
-    /// UI preview only: save every page as a PNG (devices.png, keyboard.png, ...) in <paramref name="folder"/>.
+    /// UI preview only: save every page as a PNG (devices.png, keyboard.png, ...) in <paramref name="folder"/>,
+    /// and each page that scrolls once more, scrolled down (devices-scrolled.png).
     /// Draws the window's content directly, so it works with the screen off or locked. The title bar is not included.
     /// </summary>
     public void SavePages(string folder, double scale)
@@ -189,25 +190,40 @@ internal sealed partial class SettingsWindow : Window
             Nav.SelectedIndex = i;
             UpdateLayout();
             WaitForAnimations();
-            int w = (int)Math.Ceiling(Root.ActualWidth * scale);
-            int h = (int)Math.Ceiling(Root.ActualHeight * scale);
-            var image = new RenderTargetBitmap(w, h, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
-            var back = new DrawingVisual();
-            using (DrawingContext dc = back.RenderOpen())
-            {
-                dc.DrawRectangle((System.Windows.Media.Brush)FindResource("Bg"), null, new Rect(0, 0, Root.ActualWidth, Root.ActualHeight));
-            }
-
-            image.Render(back);
-            image.Render(Root);
-            var png = new PngBitmapEncoder();
-            png.Frames.Add(BitmapFrame.Create(image));
             string name = ((AutomationProperties.GetName((ListBoxItem)Nav.Items[i]) is { Length: > 0 } n) ? n : "page" + i).ToLowerInvariant();
-            using FileStream file = File.Create(Path.Combine(folder, name + ".png"));
-            png.Save(file);
+            SavePage(Path.Combine(folder, name + ".png"), scale);
+
+            // The same page scrolled down, with its top edge fading towards the title bar.
+            if (pages[i] is ScrollViewer { ScrollableHeight: > 0 } page)
+            {
+                page.ScrollToVerticalOffset(130);
+                UpdateLayout();
+                WaitForAnimations();
+                SavePage(Path.Combine(folder, name + "-scrolled.png"), scale);
+                page.ScrollToTop();
+            }
         }
 
         Nav.SelectedIndex = 0;
+    }
+
+    private void SavePage(string path, double scale)
+    {
+        int w = (int)Math.Ceiling(Root.ActualWidth * scale);
+        int h = (int)Math.Ceiling(Root.ActualHeight * scale);
+        var image = new RenderTargetBitmap(w, h, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+        var back = new DrawingVisual();
+        using (DrawingContext dc = back.RenderOpen())
+        {
+            dc.DrawRectangle((System.Windows.Media.Brush)FindResource("Bg"), null, new Rect(0, 0, Root.ActualWidth, Root.ActualHeight));
+        }
+
+        image.Render(back);
+        image.Render(Root);
+        var png = new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(image));
+        using FileStream file = File.Create(path);
+        png.Save(file);
     }
 
     // Switches slide their thumb in 0.15 s when a page appears; let that finish before drawing the page.

@@ -88,7 +88,7 @@ internal sealed partial class SettingsWindow
         column.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = 760 });
         column.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.0001, GridUnitType.Star) });
         column.Children.Add(stack);
-        return new ScrollViewer { Content = column, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        return new PageScroller { Content = column };
     }
 
     private static TextBlock Section(string text) => Text(text, "Section");
