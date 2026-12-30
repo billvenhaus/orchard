@@ -5,6 +5,8 @@ Release notes for each version. `tools/release.ps1` uses the section that matche
 
 ## [Unreleased]
 
+- Settings: on the **Devices** page the Refresh button keeps the same distance from the list below it as the section titles do.
+
 ## [0.5.10] - 2026-12-23
 
 Orchard starts faster, uses less memory, and follows your time zone when you travel.

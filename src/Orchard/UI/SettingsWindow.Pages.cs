@@ -29,7 +29,7 @@ internal sealed partial class SettingsWindow
         };
         refresh.HorizontalAlignment = HorizontalAlignment.Right;
         refresh.VerticalAlignment = VerticalAlignment.Top;
-        refresh.Margin = new Thickness(0, 16, 0, 0);
+        refresh.Margin = new Thickness(0, 16, 0, 10); // Below it: the gap a section title keeps to its card.
         var header = new Grid();
         header.Children.Add(Section("Apple devices"));
         header.Children.Add(refresh);
