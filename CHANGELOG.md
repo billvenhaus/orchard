@@ -5,9 +5,17 @@ Release notes for each version. `tools/release.ps1` uses the section that matche
 
 ## [Unreleased]
 
+## [0.5.11] - 2026-12-30
+
+Settings pages fade softly under the title bar, and Orchard tells you when the globe key needs its driver.
+
 - Settings: a scrolled page now blurs and fades out as it reaches the title bar, instead of being cut off at a hard line. With "Transparency effects" off in Windows it fades without the blur.
 - On a PC without the globe key driver, Orchard says once that the globe key and the lock key need it. A click on the notice opens Settings at the install button.
 - Settings: on the **Devices** page the Refresh button keeps the same distance from the list below it as the section titles do.
+
+Install: download Orchard-Setup.exe and open it. Windows warning? More info, then Run anyway. Copies of 0.3.9 and later update by themselves.
+
+Not affiliated with Apple Inc.
 
 ## [0.5.10] - 2026-12-23
 
