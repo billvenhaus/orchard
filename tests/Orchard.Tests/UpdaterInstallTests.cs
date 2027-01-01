@@ -32,6 +32,13 @@ public sealed class UpdaterInstallTests : IDisposable
     }
 
     [Fact]
+    public void StagedUpdatesUseTheForkCache()
+    {
+        Assert.Equal(Path.Combine(UpdateFiles.LocalAppData, "Orchard", "updates-billvenhaus-orchard"), UpdateFiles.Root);
+        Assert.Equal(Path.Combine(UpdateFiles.Root, "0.5.11", "files"), UpdateFiles.StagedFolder(new Version(0, 5, 11)));
+    }
+
+    [Fact]
     public void ReplacesTheRunningExeAndTheDriverFiles()
     {
         bool ok;

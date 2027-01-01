@@ -26,11 +26,11 @@ internal enum UpdateStage
 /// Updates an installed Orchard (%LOCALAPPDATA%\Programs\Orchard) in the background, with no installer, console or
 /// administrator prompt:
 /// <list type="number">
-/// <item>Every <see cref="UpdatePolicy.CheckInterval"/> at most, ask the GitHub Releases API for jiaweing/orchard
+/// <item>Every <see cref="UpdatePolicy.CheckInterval"/> at most, ask the configured GitHub Releases API
 /// (anonymous, read-only) whether a newer release exists (<see cref="ReleaseFeed"/>).</item>
 /// <item>Download its zip for this CPU and its SHA256SUMS.txt from the release, and require the zip's SHA-256 to match
 /// the checksum file and the digest GitHub reports for the upload. Unpack only the files the installer installs
-/// (<see cref="UpdatePackage"/>) into %LOCALAPPDATA%\Orchard\updates, and check the new exe's version
+/// (<see cref="UpdatePackage"/>) into the fork-specific update folder, and check the new exe's version
 /// (<see cref="UpdateDownloader"/>).</item>
 /// <item>Show a small "Restart to update" prompt. When the user picks it, when nobody is using the PC, or at the next
 /// start, rename the running exe aside, put the new one in its place, refresh the driver files, and start the new
@@ -69,7 +69,7 @@ internal sealed class Updater : IDisposable
     /// <summary>The release zip for the build that is running (an x64 build on an Arm PC stays x64).</summary>
     public static string RuntimeId => RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "win-arm64" : "win-x64";
 
-    /// <summary>A check is due (throttled across restarts by %LOCALAPPDATA%\Orchard\updates\last-check.txt).</summary>
+    /// <summary>A check is due (throttled across restarts by the update folder's last-check.txt).</summary>
     public static bool CheckIsDue => UpdatePolicy.IsCheckDue(UpdateFiles.LastCheckUtc, DateTime.UtcNow);
 
     public UpdateStage Stage { get; private set; }
@@ -78,7 +78,7 @@ internal sealed class Updater : IDisposable
 
     public string StatusText => Stage switch
     {
-        UpdateStage.NotInstalledCopy => "This copy of Orchard does not run from its install folder, so it does not update itself. Install it with Orchard-Setup from orchard.jiaweing.com to get updates.",
+        UpdateStage.NotInstalledCopy => "Install the fork with its setup executable to receive updates from billvenhaus/orchard.",
         UpdateStage.Checking => "Checking for updates…",
         UpdateStage.Downloading => $"Downloading Orchard {downloading?.ToString(3)}…",
         UpdateStage.Ready => $"Orchard {ReadyVersion?.ToString(3)} is downloaded and checked. It installs the next time you are away from the PC for a few minutes, or restart Orchard now.",

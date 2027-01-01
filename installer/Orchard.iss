@@ -28,8 +28,8 @@ AppVerName=Orchard {#AppVersion}
 ; Setup, Orchard.exe and Settings, Apps all name the same publisher (tests/Orchard.Core.Tests/UpdateTests.cs checks).
 AppPublisher=A Major
 AppPublisherURL=https://orchard.jiaweing.com
-AppSupportURL=https://github.com/jiaweing/orchard/issues
-AppUpdatesURL=https://github.com/jiaweing/orchard/releases
+AppSupportURL=https://github.com/billvenhaus/orchard/issues
+AppUpdatesURL=https://github.com/billvenhaus/orchard/releases
 AppCopyright=Copyright (c) 2026 Jia Wei Ng. MIT License.
 ; Properties > Details: the same versions as Orchard.exe (file 0.5.6.0, product 0.5.6).
 VersionInfoVersion={#FileVersion}
@@ -63,7 +63,11 @@ WizardImageStretch=no
 SetupIconFile=..\src\Orchard\Assets\orchard.ico
 UninstallDisplayIcon={app}\Orchard.exe
 UninstallDisplayName=Orchard
+#ifndef ForkSetupName
 OutputBaseFilename=Orchard-Setup
+#else
+OutputBaseFilename={#ForkSetupName}
+#endif
 Compression=lzma2/ultra64
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
@@ -120,7 +124,7 @@ Filename: "{app}\Orchard.exe"; Description: "Open Orchard"; WorkingDir: "{app}";
 [UninstallDelete]
 ; Settings and updates that were downloaded and not installed yet, as uninstall.ps1 removes them.
 Type: filesandordirs; Name: "{userappdata}\Orchard"
-Type: filesandordirs; Name: "{localappdata}\Orchard\updates"
+Type: filesandordirs; Name: "{localappdata}\Orchard\updates-billvenhaus-orchard"
 Type: files; Name: "{app}\Orchard.exe.old"
 Type: dirifempty; Name: "{app}\drivers"
 Type: dirifempty; Name: "{app}"

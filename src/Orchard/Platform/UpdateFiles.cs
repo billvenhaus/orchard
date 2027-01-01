@@ -9,7 +9,7 @@ namespace Orchard.Platform;
 internal sealed record ReadyUpdate(Version Version, string ExeSha256);
 
 /// <summary>
-/// Where an update lives on disk between download and install, %LOCALAPPDATA%\Orchard\updates:
+/// Where an update lives on disk between download and install, in the fork-specific update directory:
 /// <c>&lt;version&gt;\files</c> (the unpacked release), <c>ready.json</c> (the version that waits and the SHA-256 of
 /// its exe), <c>installed.txt</c> (the version an update just put in place, for one notice) and <c>last-check.txt</c>.
 /// Also the few file operations that never throw, shared by the download and the install.
@@ -22,7 +22,8 @@ internal static class UpdateFiles
 
     public static string LocalAppData => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
-    public static string Root => Path.Combine(LocalAppData, "Orchard", "updates");
+    // Upstream builds write ready.json under "updates". Keep the fork's staged packages separate.
+    public static string Root => Path.Combine(LocalAppData, "Orchard", $"updates-{ReleaseFeed.Owner}-{ReleaseFeed.Repository}");
 
     /// <summary>When GitHub was last asked (kept across restarts), or null.</summary>
     public static DateTime? LastCheckUtc

@@ -37,6 +37,6 @@ if (-not $KeepSettings) { Remove-Item (Join-Path $env:APPDATA 'Orchard') -Recurs
 Remove-Item (Join-Path $dir 'Orchard.exe') -Force -ErrorAction SilentlyContinue
 Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
 # Updates Orchard downloaded and had not installed yet.
-Remove-Item (Join-Path $env:LOCALAPPDATA 'Orchard\updates') -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $env:LOCALAPPDATA 'Orchard\updates-billvenhaus-orchard') -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host 'Orchard removed. Touchpad gesture settings it applied stay as normal Windows settings (Settings > Bluetooth & devices > Touchpad).'

@@ -19,23 +19,25 @@ public sealed record UpdateCandidate(
     Uri PageUrl);
 
 /// <summary>
-/// Reads the GitHub Releases API for jiaweing/orchard (no token: a public, read-only call) and picks the release an
+/// Reads the GitHub Releases API for the configured Orchard repository (no token: a public, read-only call) and picks the release an
 /// installed copy should update to. The release workflow (tools/release.ps1) publishes what this needs in every
 /// release: <see cref="SumsAsset"/> and <see cref="ZipAsset"/> for each CPU.
 /// </summary>
 public static partial class ReleaseFeed
 {
-    public const string Owner = "jiaweing";
+    public const string Owner = "billvenhaus";
     public const string Repository = "orchard";
+    public const string RepositorySlug = Owner + "/" + Repository;
+    public const string RepositoryUrl = "https://github.com/" + RepositorySlug;
 
     /// <summary>The checksum file in every release: "&lt;sha256&gt;  &lt;file name&gt;" per line.</summary>
     public const string SumsAsset = "SHA256SUMS.txt";
 
     /// <summary>The newest releases (drafts are never listed without a token). Up to 0.3.8 every release was a pre-release, which /latest skips, so the list is read.</summary>
-    public static Uri ReleasesApi { get; } = new($"https://api.github.com/repos/{Owner}/{Repository}/releases?per_page=10");
+    public static Uri ReleasesApi { get; } = new($"https://api.github.com/repos/{RepositorySlug}/releases?per_page=10");
 
     /// <summary>Release assets are only ever downloaded from this repository's own release download URLs.</summary>
-    public static string DownloadPrefix { get; } = $"https://github.com/{Owner}/{Repository}/releases/download/";
+    public static string DownloadPrefix { get; } = $"{RepositoryUrl}/releases/download/";
 
     /// <summary>The zip a release carries for one CPU, e.g. Orchard-0.3.9-win-x64.zip. Its layout is what install.ps1 expects.</summary>
     public static string ZipAsset(Version version, string runtimeId) =>
@@ -112,7 +114,7 @@ public static partial class ReleaseFeed
                 : null;
             Uri page = Uri.TryCreate(GetString(release, "html_url"), UriKind.Absolute, out Uri? html) && html.Scheme == "https"
                 ? html
-                : new Uri($"https://github.com/{Owner}/{Repository}/releases/tag/{Uri.EscapeDataString(tag)}");
+                : new Uri($"{RepositoryUrl}/releases/tag/{Uri.EscapeDataString(tag)}");
             best = new UpdateCandidate(version, tag, zipName, zipUrl, size, digest, sumsUrl, page);
         }
 

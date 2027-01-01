@@ -36,10 +36,10 @@ internal sealed class UpdateDownloader : IDisposable
             Timeout = TimeSpan.FromMinutes(10),
         };
         http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Orchard-Updater", Updater.CurrentVersion.ToString(3)));
-        http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://github.com/jiaweing/orchard)"));
+        http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue($"(+{ReleaseFeed.RepositoryUrl})"));
     }
 
-    /// <summary>The GitHub Releases API answer for jiaweing/orchard, for <see cref="ReleaseFeed.FindNewer"/>.</summary>
+    /// <summary>The GitHub Releases API answer for this Orchard repository, for <see cref="ReleaseFeed.FindNewer"/>.</summary>
     public Task<string> GetReleasesAsync() => GetTextAsync(ReleaseFeed.ReleasesApi, MaxApiBytes, api: true);
 
     /// <summary>

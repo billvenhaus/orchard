@@ -98,10 +98,10 @@ battery reports, and exposes its controls on the Mouse page. See [driver-integra
 
 An installed copy (`%LOCALAPPDATA%\Programs\Orchard`) updates itself while **About > Check for updates
 automatically** is on (the default). At most every 6 hours it asks the GitHub Releases API for
-`jiaweing/orchard` (anonymous, no token) for a newer `vX.Y.Z` release, downloads `Orchard-X.Y.Z-<rid>.zip`, and
+`billvenhaus/orchard` (anonymous, no token) for a newer `vX.Y.Z` release, downloads `Orchard-X.Y.Z-<rid>.zip`, and
 requires the zip's SHA-256 to match both the release's `SHA256SUMS.txt` and the digest GitHub reports for the
 upload. It unpacks only what `Orchard-Setup.exe` and `install.ps1` install (Orchard.exe, uninstall.ps1, `drivers\keyboard`) into
-`%LOCALAPPDATA%\Orchard\updates` and checks the new exe's version. Then a small **Restart to update** card appears
+`%LOCALAPPDATA%\Orchard\updates-billvenhaus-orchard` and checks the new exe's version. Then a small **Restart to update** card appears
 by the tray (once per version, without taking the focus, and not while the PC is locked or a full-screen game, app
 or presentation is on; the tray menu and About keep the offer). On **Restart to update**, once nobody has used the PC for 5
 minutes, or at the next start, it renames the running exe to `Orchard.exe.old`, puts the new one
@@ -114,6 +114,9 @@ Authenticode-signed; `gh attestation verify` checks a download against the relea
 
 Network access in Orchard consists of the app update check and download, plus on-request downloads for the
 trackpad driver and Bluetooth mouse service.
+
+Automatic updates remain available in this fork. The fork's update cache is separate from the
+upstream Orchard cache, including updates that were already downloaded before switching builds.
 
 ## Installer
 

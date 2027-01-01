@@ -8,11 +8,11 @@ public class UpdateTests
 {
     private const string ZipHash = "4452536ebc7ec397759c2ec2808ab352cdf6229c84190d17a9675d658f0d3e05";
 
-    // The shape of GET /repos/jiaweing/orchard/releases, trimmed to what the updater reads.
+    // The shape of GET /repos/billvenhaus/orchard/releases, trimmed to what the updater reads.
     private static string Release(string tag, bool draft = false, bool prerelease = true, string? digest = "sha256:" + ZipHash, string? zipName = null, string? host = null, bool sums = true)
     {
         string version = tag.TrimStart('v');
-        string baseUrl = (host ?? "https://github.com/jiaweing/orchard") + "/releases/download/" + tag + "/";
+        string baseUrl = (host ?? "https://github.com/billvenhaus/orchard") + "/releases/download/" + tag + "/";
         string zip = zipName ?? $"Orchard-{version}-win-x64.zip";
         string digestJson = digest is null ? string.Empty : $"\"digest\": \"{digest}\",";
         string sumsJson = sums
@@ -21,7 +21,7 @@ public class UpdateTests
         return $$"""
             {
               "tag_name": "{{tag}}", "draft": {{(draft ? "true" : "false")}}, "prerelease": {{(prerelease ? "true" : "false")}},
-              "html_url": "https://github.com/jiaweing/orchard/releases/tag/{{tag}}",
+              "html_url": "https://github.com/billvenhaus/orchard/releases/tag/{{tag}}",
               "assets": [
                 { "name": "{{zip}}", "size": 64368812, {{digestJson}} "browser_download_url": "{{baseUrl}}{{zip}}" },
                 { "name": "Orchard-{{version}}-win-arm64.zip", "size": 59319719, "browser_download_url": "{{baseUrl}}Orchard-{{version}}-win-arm64.zip" }
@@ -41,8 +41,8 @@ public class UpdateTests
         Assert.NotNull(c);
         Assert.Equal(new Version(0, 4, 1), c.Version);
         Assert.Equal("Orchard-0.4.1-win-x64.zip", c.ZipName);
-        Assert.Equal("https://github.com/jiaweing/orchard/releases/download/v0.4.1/Orchard-0.4.1-win-x64.zip", c.ZipUrl.AbsoluteUri);
-        Assert.Equal("https://github.com/jiaweing/orchard/releases/download/v0.4.1/SHA256SUMS.txt", c.SumsUrl.AbsoluteUri);
+        Assert.Equal("https://github.com/billvenhaus/orchard/releases/download/v0.4.1/Orchard-0.4.1-win-x64.zip", c.ZipUrl.AbsoluteUri);
+        Assert.Equal("https://github.com/billvenhaus/orchard/releases/download/v0.4.1/SHA256SUMS.txt", c.SumsUrl.AbsoluteUri);
         Assert.Equal(ZipHash, c.ZipDigest);
         Assert.Equal(64368812, c.ZipSize);
     }
@@ -78,14 +78,23 @@ public class UpdateTests
     }
 
     [Fact]
+    public void UsesForkReleaseFeedAndRejectsUpstreamAssets()
+    {
+        Assert.Equal("https://api.github.com/repos/billvenhaus/orchard/releases?per_page=10", ReleaseFeed.ReleasesApi.AbsoluteUri);
+        Assert.Null(ReleaseFeed.FindNewer(Feed(Release("v0.5.11", host: "https://github.com/jiaweing/orchard")),
+            new Version(0, 5, 10), "win-x64"));
+        Assert.NotNull(ReleaseFeed.FindNewer(Feed(Release("v0.5.11")), new Version(0, 5, 10), "win-x64"));
+    }
+
+    [Fact]
     public void OnlyDownloadsFromThisRepositorysReleases()
     {
         Assert.Null(ReleaseFeed.FindNewer(Feed(Release("v0.4.0", host: "https://github.com/someone/orchard")), new Version(0, 3, 8), "win-x64"));
-        Assert.Null(ReleaseFeed.FindNewer(Feed(Release("v0.4.0", host: "http://github.com/jiaweing/orchard")), new Version(0, 3, 8), "win-x64"));
-        Assert.Null(ReleaseFeed.FindNewer(Feed(Release("v0.4.0", host: "https://github.com.evil.example/jiaweing/orchard")), new Version(0, 3, 8), "win-x64"));
+        Assert.Null(ReleaseFeed.FindNewer(Feed(Release("v0.4.0", host: "http://github.com/billvenhaus/orchard")), new Version(0, 3, 8), "win-x64"));
+        Assert.Null(ReleaseFeed.FindNewer(Feed(Release("v0.4.0", host: "https://github.com.evil.example/billvenhaus/orchard")), new Version(0, 3, 8), "win-x64"));
 
-        Assert.True(ReleaseFeed.IsTrustedDownload(new Uri("https://github.com/jiaweing/orchard/releases/download/v0.4.0/SHA256SUMS.txt"), "v0.4.0"));
-        Assert.False(ReleaseFeed.IsTrustedDownload(new Uri("https://github.com/jiaweing/orchard/releases/download/v0.3.0/SHA256SUMS.txt"), "v0.4.0"));
+        Assert.True(ReleaseFeed.IsTrustedDownload(new Uri("https://github.com/billvenhaus/orchard/releases/download/v0.4.0/SHA256SUMS.txt"), "v0.4.0"));
+        Assert.False(ReleaseFeed.IsTrustedDownload(new Uri("https://github.com/billvenhaus/orchard/releases/download/v0.3.0/SHA256SUMS.txt"), "v0.4.0"));
         Assert.False(ReleaseFeed.IsTrustedDownload(null, "v0.4.0"));
     }
 
