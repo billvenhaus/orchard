@@ -38,6 +38,10 @@ Scripted installs: each release also has a zip for x64 and one for Arm, with `in
 
 To try changes ahead of the latest release, [build and run from source](docs/development.md#build).
 
+### OpenMagicMouse fork installer
+
+Download the x64 **[Orchard-OpenMagicMouse-Setup.exe](https://github.com/billvenhaus/orchard/releases/latest/download/Orchard-OpenMagicMouse-Setup.exe)** to install the fork. The fork checks for updates on [billvenhaus/orchard](https://github.com/billvenhaus/orchard/releases). The installer linked above is the upstream Orchard distribution.
+
 ### Bluetooth Magic Mouse scrolling
 
 Pair a Lightning Magic Mouse 2 over Bluetooth, then choose **Mouse → Set up Bluetooth scrolling** on x64 Windows. Orchard downloads and verifies the OpenMagicMouse background service on request. Restart Windows when setup finishes and adjust scrolling and gestures in Orchard. If OpenMagicMouse is already installed, choose **Move mouse controls into Orchard**. See the [driver integration notes](docs/driver-integration.md#magic-mouse-openmagicmouse-bluetooth-background-service-installed-on-request).
