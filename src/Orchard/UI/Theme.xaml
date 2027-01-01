@@ -375,4 +375,56 @@
         </Setter>
     </Style>
 
+    <!-- A settings page's scroll area (PageScroller.cs): once scrolled, its top edge blurs and fades towards the title bar.
+         PageScroller fills the two strips with a live copy of the page and sets how much of the veil shows. -->
+    <Style x:Key="PageScroll" TargetType="ScrollViewer">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid x:Name="PageHost">
+                            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" CanContentScroll="{TemplateBinding CanContentScroll}" />
+                        </Grid>
+                        <Border x:Name="VeilLight" Height="48" VerticalAlignment="Top" ClipToBounds="True" IsHitTestVisible="False" Opacity="0" Visibility="{DynamicResource VeilBlur}">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="0,48">
+                                    <GradientStop Color="#00000000" Offset="0.15" />
+                                    <GradientStop Color="#99000000" Offset="0.5" />
+                                    <GradientStop Color="#00000000" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                            <Rectangle>
+                                <Rectangle.Effect>
+                                    <BlurEffect Radius="8" />
+                                </Rectangle.Effect>
+                            </Rectangle>
+                        </Border>
+                        <Border x:Name="VeilStrong" Height="48" VerticalAlignment="Top" ClipToBounds="True" IsHitTestVisible="False" Opacity="0" Visibility="{DynamicResource VeilBlur}">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="0,48">
+                                    <GradientStop Color="#00000000" Offset="0" />
+                                    <GradientStop Color="#80000000" Offset="0.3" />
+                                    <GradientStop Color="#00000000" Offset="0.75" />
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                            <Rectangle>
+                                <Rectangle.Effect>
+                                    <BlurEffect Radius="24" />
+                                </Rectangle.Effect>
+                            </Rectangle>
+                        </Border>
+                        <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Orientation="Vertical" Maximum="{TemplateBinding ScrollableHeight}"
+                                   ViewportSize="{TemplateBinding ViewportHeight}" Value="{TemplateBinding VerticalOffset}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>

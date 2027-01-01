@@ -40,6 +40,31 @@ jobs:
           path: artifacts/release/
           retention-days: 7
           if-no-files-found: error
+      # Every settings page of the packaged app, at the top and scrolled, with example devices: light, dark, and light
+      # with Windows' "Transparency effects" off.
+      - name: Take pictures of the settings pages
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'pages'
+          Expand-Archive (Get-Item artifacts/release/Orchard-*-win-x64.zip).FullName (Join-Path $env:RUNNER_TEMP 'app')
+          $exe = (Get-ChildItem (Join-Path $env:RUNNER_TEMP 'app') -Recurse -Filter Orchard.exe | Select-Object -First 1).FullName
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+          if (-not (Test-Path $key)) { New-Item $key -Force | Out-Null }
+          foreach ($look in @(@('light', 'light', 1), @('dark', 'dark', 1), @('light-no-transparency', 'light', 0))) {
+            Set-ItemProperty $key EnableTransparency $look[2] -Type DWord
+            $out = Join-Path $dir $look[0]
+            $p = Start-Process $exe -ArgumentList '--ui-preview', '--theme', $look[1], '--save-png', "`"$out`"" -PassThru
+            if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "The $($look[0]) pictures took over 90 seconds." }
+            if (-not (Get-ChildItem $out -Filter '*-scrolled.png' -ErrorAction SilentlyContinue)) { throw "No picture of a scrolled page in $($look[0])." }
+          }
+      - name: Upload the pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: settings-pages
+          path: ${{ runner.temp }}/pages/
+          retention-days: 14
+          if-no-files-found: error
 
   secrets-scan:
     if: ${{ !github.event.repository.private }}
