@@ -40,7 +40,7 @@ To try changes ahead of the latest release, [build and run from source](docs/dev
 
 ### OpenMagicMouse fork installer
 
-Download the x64 **[Orchard-OpenMagicMouse-Setup.exe](https://github.com/billvenhaus/orchard/releases/latest/download/Orchard-OpenMagicMouse-Setup.exe)** to install the fork. The fork checks for updates on [billvenhaus/orchard](https://github.com/billvenhaus/orchard/releases). The installer linked above is the upstream Orchard distribution.
+Get the x64 installer from the [fork's Releases page](https://github.com/billvenhaus/orchard/releases) when a release is available, or build from source using the link above. The fork checks the same Releases page for updates. The installer in the main Install steps above is the upstream Orchard distribution.
 
 ### Bluetooth Magic Mouse scrolling
 

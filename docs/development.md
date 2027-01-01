@@ -1,5 +1,19 @@
 # Development
 
+## Maintain this fork
+
+Use `origin` for `billvenhaus/orchard` and `upstream` for `jiaweing/orchard`. The fork's `main` builds the
+distribution and keeps its update feed. To bring in upstream changes, run:
+
+```powershell
+git fetch upstream
+git switch main
+git merge upstream/main
+```
+
+Run `dotnet test Orchard.slnx` before pushing. For upstream contributions, create a feature branch from
+`upstream/main` and open the pull request from that branch. Keep fork release settings on the fork's `main`.
+
 ## Build
 
 Requires the .NET 10 SDK.
