@@ -74,9 +74,11 @@ public sealed class KeyboardSettings
 
     public bool ShortcutQuit { get; set; } = true;          // Cmd+Q -> Alt+F4
 
+    public bool ShortcutFullscreen { get; set; } = true;    // Ctrl+Cmd+F -> F11
+
     public bool ShortcutSearch { get; set; } = true;        // Cmd+Space -> Win+S
 
-    public bool ShortcutScreenshot { get; set; } = true;    // Cmd+Shift+3/4/5 -> Win+Shift+S
+    public bool ShortcutScreenshot { get; set; } = true;    // Cmd+Shift+3/4/5: full screen, region, capture tools
 
     public bool ShortcutLineNavigation { get; set; } = true; // Cmd+arrows -> Home/End, Ctrl+Home/End
 

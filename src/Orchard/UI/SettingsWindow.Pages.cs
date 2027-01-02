@@ -233,8 +233,9 @@ internal sealed partial class SettingsWindow
         Card(
             Check("Command + Tab switches apps", null, () => S.Keyboard.ShortcutAppSwitcher, v => S.Keyboard.ShortcutAppSwitcher = v),
             Check("Command + Q closes the window", "Sends Alt + F4.", () => S.Keyboard.ShortcutQuit, v => S.Keyboard.ShortcutQuit = v),
+            Check("Control + Command + F toggles fullscreen", "Sends F11 in apps that support it.", () => S.Keyboard.ShortcutFullscreen, v => S.Keyboard.ShortcutFullscreen = v),
             Check("Command + Space opens Search", null, () => S.Keyboard.ShortcutSearch, v => S.Keyboard.ShortcutSearch = v),
-            Check("Command + Shift + 3 / 4 / 5 takes a screenshot", "Opens Snipping Tool.", () => S.Keyboard.ShortcutScreenshot, v => S.Keyboard.ShortcutScreenshot = v),
+            Check("Command + Shift + 3 / 4 / 5 takes a screenshot", "3 saves the full screen to Pictures > Screenshots. 4 starts a rectangular snip. 5 opens screenshot and recording controls.", () => S.Keyboard.ShortcutScreenshot, v => S.Keyboard.ShortcutScreenshot = v),
             Check("Command + arrows jump to line start / end and document top / bottom", null, () => S.Keyboard.ShortcutLineNavigation, v => S.Keyboard.ShortcutLineNavigation = v),
             Check("Option + arrows jump by word, Option + Backspace deletes a word", null, () => S.Keyboard.ShortcutWordNavigation, v => S.Keyboard.ShortcutWordNavigation = v)),
 

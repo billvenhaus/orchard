@@ -2,7 +2,7 @@ using Orchard.Core.Devices;
 
 namespace Orchard.Core.Input;
 
-/// <summary>Special functions printed on Apple keyboards.</summary>
+/// <summary>Special functions and shortcuts Orchard handles.</summary>
 public enum MacAction
 {
     None,
@@ -19,6 +19,8 @@ public enum MacAction
     Mute,
     VolumeDown,
     VolumeUp,
+    RectangleSnip,
+    CaptureTools,
 }
 
 /// <summary>How a <see cref="MacAction"/> is carried out on Windows.</summary>

@@ -31,14 +31,18 @@ public enum ShiftRule
 /// <param name="OutputModifiers">Windows modifiers to hold for the output key.</param>
 /// <param name="OutputKey">Windows key to send.</param>
 /// <param name="Sticky">Keep the output modifiers down until the Mac modifier is released (Cmd+Tab app switcher).</param>
+/// <param name="TapOnce">Tap the output chord once per physical press.</param>
+/// <param name="Action">Native action to run when the shortcut has no output key.</param>
 public sealed record MacShortcut(
     string Name,
     ushort Trigger,
     MacModifiers Modifiers,
     ShiftRule Shift,
     IReadOnlyList<ushort> OutputModifiers,
-    ushort OutputKey,
-    bool Sticky = false)
+    ushort OutputKey = 0,
+    bool Sticky = false,
+    bool TapOnce = false,
+    MacAction Action = MacAction.None)
 {
     public bool Matches(ushort vk, MacModifiers held)
     {
@@ -68,7 +72,6 @@ public static class MacShortcuts
     private static readonly ushort[] Alt = [VirtualKeys.LMenu];
     private static readonly ushort[] Ctrl = [VirtualKeys.LControl];
     private static readonly ushort[] Win = [VirtualKeys.LWin];
-    private static readonly ushort[] WinShift = [VirtualKeys.LWin, VirtualKeys.LShift];
 
     /// <summary>Shortcuts enabled by the given settings, in match order.</summary>
     public static IReadOnlyList<MacShortcut> For(KeyboardSettings s)
@@ -84,6 +87,12 @@ public static class MacShortcuts
             list.Add(new("Quit app", VirtualKeys.Q, MacModifiers.Command, ShiftRule.Forbidden, Alt, VirtualKeys.F4));
         }
 
+        if (s.ShortcutFullscreen)
+        {
+            list.Add(new("Toggle fullscreen", VirtualKeys.F, MacModifiers.Control | MacModifiers.Command,
+                ShiftRule.Forbidden, None, VirtualKeys.F11, TapOnce: true));
+        }
+
         if (s.ShortcutSearch)
         {
             list.Add(new("Search", VirtualKeys.Space, MacModifiers.Command, ShiftRule.Forbidden, Win, VirtualKeys.S));
@@ -91,9 +100,9 @@ public static class MacShortcuts
 
         if (s.ShortcutScreenshot)
         {
-            list.Add(new("Screenshot (full)", VirtualKeys.D3, MacModifiers.Command, ShiftRule.Required, WinShift, VirtualKeys.S));
-            list.Add(new("Screenshot (area)", VirtualKeys.D4, MacModifiers.Command, ShiftRule.Required, WinShift, VirtualKeys.S));
-            list.Add(new("Screenshot (tool)", VirtualKeys.D5, MacModifiers.Command, ShiftRule.Required, WinShift, VirtualKeys.S));
+            list.Add(new("Screenshot (full)", VirtualKeys.D3, MacModifiers.Command, ShiftRule.Required, Win, VirtualKeys.Snapshot, TapOnce: true));
+            list.Add(new("Screenshot (area)", VirtualKeys.D4, MacModifiers.Command, ShiftRule.Required, None, Action: MacAction.RectangleSnip));
+            list.Add(new("Screenshot (tools)", VirtualKeys.D5, MacModifiers.Command, ShiftRule.Required, None, Action: MacAction.CaptureTools));
         }
 
         if (s.ShortcutLineNavigation)

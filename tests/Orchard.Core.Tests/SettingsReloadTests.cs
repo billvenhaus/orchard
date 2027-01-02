@@ -61,6 +61,7 @@ public sealed class SettingsReloadTests : IDisposable
         Assert.True(loaded.Keyboard.UseStandardFunctionKeys);
         Assert.Equal(FnSubstitute.RightOption, loaded.Keyboard.FnSubstitute);
         Assert.False(loaded.Keyboard.ShortcutQuit);
+        Assert.True(loaded.Keyboard.ShortcutFullscreen);
 
         // Read once: the same file is not read again on the next check.
         Assert.False(SettingsFileStamp.ShouldReload(now, SettingsFileStamp.Read(FilePath)));
@@ -134,12 +135,12 @@ public sealed class SettingsReloadTests : IDisposable
         string defaults = SettingsSummary.Describe(new OrchardSettings());
         Assert.Contains("layout SwapCommandControl", defaults, StringComparison.Ordinal);
         Assert.Contains("standard F keys off", defaults, StringComparison.Ordinal);
-        Assert.Contains("Mac shortcuts 6 of 6 on", defaults, StringComparison.Ordinal);
+        Assert.Contains("Mac shortcuts 7 of 7 on", defaults, StringComparison.Ordinal);
 
         string saved = SettingsSummary.Describe(SettingsStore.Deserialize(SavedSetup));
         Assert.Contains("layout SwapCommandOption", saved, StringComparison.Ordinal);
         Assert.Contains("standard F keys on", saved, StringComparison.Ordinal);
-        Assert.Contains("Mac shortcuts 0 of 6 on", saved, StringComparison.Ordinal);
+        Assert.Contains("Mac shortcuts 1 of 7 on", saved, StringComparison.Ordinal);
         Assert.Contains("Fn substitute RightOption", saved, StringComparison.Ordinal);
     }
 

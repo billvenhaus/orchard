@@ -8,7 +8,8 @@ public static class SettingsSummary
         KeyboardSettings k = s.Keyboard;
         bool[] shortcuts =
         [
-            k.ShortcutAppSwitcher, k.ShortcutQuit, k.ShortcutSearch, k.ShortcutScreenshot, k.ShortcutLineNavigation, k.ShortcutWordNavigation,
+            k.ShortcutAppSwitcher, k.ShortcutQuit, k.ShortcutFullscreen, k.ShortcutSearch, k.ShortcutScreenshot,
+            k.ShortcutLineNavigation, k.ShortcutWordNavigation,
         ];
         return $"layout {k.ModifierLayout}, standard F keys {OnOff(k.UseStandardFunctionKeys)}, " +
             $"Mac shortcuts {shortcuts.Count(on => on)} of {shortcuts.Length} on, globe key {k.GlobeKey}, lock key {k.LockKey}, " +

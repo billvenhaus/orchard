@@ -491,6 +491,13 @@ public sealed class KeyRemapEngine
                 continue;
             }
 
+            if (shortcut.Action != MacAction.None)
+            {
+                stickyActive = false;
+                Sync(outputs, DesiredModifiers());
+                return RunAction(vk, shortcut.Action, outputs, input);
+            }
+
             var target = new List<ushort>(shortcut.OutputModifiers);
             if (shortcut.Shift == ShiftRule.PassThrough && mods.HasFlag(MacModifiers.Shift))
             {
@@ -501,6 +508,12 @@ public sealed class KeyRemapEngine
             {
                 stickyActive = true;
                 stickyModifiers = shortcut.OutputModifiers;
+            }
+
+            if (shortcut.TapOnce)
+            {
+                stickyActive = false;
+                return Tap(vk, shortcut.OutputKey, target, MacAction.None, outputs);
             }
 
             return Substitute(vk, shortcut.OutputKey, target, restoreAfter: !shortcut.Sticky, outputs, input);
@@ -522,17 +535,22 @@ public sealed class KeyRemapEngine
                 heldKeys[vk] = Binding.Substitute(binding.Key, restoreAfter: false);
                 return Finish(outputs, input);
             case ActionKind.Chord:
-                Sync(outputs, binding.Modifiers);
-                outputs.Add(KeyOutput.Down(binding.Key));
-                outputs.Add(KeyOutput.Up(binding.Key));
-                MarkKeyPressed();
-                Sync(outputs, DesiredModifiers());
-                heldKeys[vk] = Binding.Consumed(action);
-                return Suppressed(outputs);
+                return Tap(vk, binding.Key, binding.Modifiers, action, outputs);
             default:
                 heldKeys[vk] = Binding.Consumed(action);
                 return new RemapResult(true, outputs, [action]);
         }
+    }
+
+    private RemapResult Tap(ushort vk, ushort outKey, IReadOnlyCollection<ushort> modifiers, MacAction action, List<KeyOutput> outputs)
+    {
+        Sync(outputs, modifiers);
+        outputs.Add(KeyOutput.Down(outKey));
+        outputs.Add(KeyOutput.Up(outKey));
+        MarkKeyPressed();
+        Sync(outputs, DesiredModifiers());
+        heldKeys[vk] = Binding.Consumed(action);
+        return Suppressed(outputs);
     }
 
     private RemapResult Substitute(ushort vk, ushort outKey, IReadOnlyCollection<ushort> modifiers, bool restoreAfter, List<KeyOutput> outputs, KeyInput input)

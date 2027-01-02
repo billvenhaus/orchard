@@ -165,6 +165,82 @@ public class KeyRemapEngineTests
         Assert.Equal("pass", Press(e, Q)); // Ctrl+Shift+Q
     }
 
+    [Theory]
+    [InlineData(ModifierLayout.Native, ModifierLayout.SwapCommandControl, LControl, LWin)]
+    [InlineData(ModifierLayout.SwapCommandControl, ModifierLayout.SwapCommandControl, LWin, LControl)]
+    [InlineData(ModifierLayout.SwapCommandOption, ModifierLayout.SwapCommandOption, RControl, RMenu)]
+    [InlineData(ModifierLayout.Native, ModifierLayout.Native, RControl, RWin)]
+    public void ControlCommandF_TapsUnmodifiedF11OncePerPress(
+        ModifierLayout hardwareLayout, ModifierLayout settingsLayout, ushort control, ushort command)
+    {
+        var e = Engine(s => s.ModifierLayout = settingsLayout);
+        e.HardwareLayout = hardwareLayout;
+        Press(e, control);
+        Press(e, command);
+        ushort[] mapped = e.EmittedModifiers.ToArray();
+
+        RemapResult first = e.Process(KeyInput.Down(F), KeySource.Apple);
+        Assert.True(first.Suppress);
+        Assert.Equal<KeyOutput>([
+            .. mapped.Select(KeyOutput.Up),
+            KeyOutput.Down(F11), KeyOutput.Up(F11),
+            .. mapped.Select(KeyOutput.Down),
+        ], first.Keys.Where(key => key.Vk != MenuMask));
+        Assert.Equal("suppress", Press(e, F));
+        Assert.Equal("suppress", Release(e, F));
+        Assert.Contains(KeyOutput.Down(F11), e.Process(KeyInput.Down(F), KeySource.Apple).Keys);
+        Release(e, F);
+        Release(e, command);
+        Release(e, control);
+        Assert.False(e.HoldsAnything);
+    }
+
+    [Theory]
+    [InlineData(false, KeySource.Apple, 0)]
+    [InlineData(true, KeySource.Other, 0)]
+    [InlineData(true, KeySource.Apple, LShift)]
+    [InlineData(true, KeySource.Apple, LMenu)]
+    public void FullscreenShortcut_LeavesOtherChordsAlone(bool enabled, KeySource source, int extraModifier)
+    {
+        var e = Engine(s => s.ShortcutFullscreen = enabled);
+        Press(e, LControl, source);
+        Press(e, LWin, source);
+        if (extraModifier != 0)
+        {
+            Press(e, (ushort)extraModifier, source);
+        }
+
+        Assert.Equal("pass", Press(e, F, source));
+        Assert.Equal("pass", Release(e, F, source));
+    }
+
+    [Theory]
+    [InlineData(F10, VolumeMute)]
+    [InlineData(F11, VolumeDown)]
+    [InlineData(F12, VolumeUp)]
+    public void FullscreenShortcut_PreservesTopRowMediaKeys(ushort functionKey, ushort mediaKey)
+    {
+        var e = Engine();
+        Press(e, LControl);
+        Press(e, LWin);
+        RemapResult fullscreen = e.Process(KeyInput.Down(F), KeySource.Apple);
+        foreach (KeyOutput key in fullscreen.Keys.Where(key => key.Vk == F11))
+        {
+            var injected = new KeyInput(key.Vk, 0, key.IsUp, IsInjected: true, ExtraInfo: KeyInput.OrchardSignature);
+            Assert.True(e.Process(injected, KeySource.Apple).IsPassThrough);
+        }
+
+        Release(e, LWin);
+        Release(e, LControl);
+        Assert.Equal(KeyOutput.Down(mediaKey), Assert.Single(e.Process(KeyInput.Down(functionKey), KeySource.Apple).Keys));
+        Assert.Equal(KeyOutput.Up(mediaKey), Assert.Single(e.Process(KeyInput.Up(functionKey), KeySource.Apple).Keys));
+        Release(e, F);
+
+        e.SetFn(true);
+        Assert.Equal("pass", Press(e, functionKey));
+        Assert.Equal("pass", Release(e, functionKey));
+    }
+
     [Fact]
     public void CommandSpace_OpensSearch()
     {
@@ -175,16 +251,41 @@ public class KeyRemapEngineTests
     }
 
     [Theory]
-    [InlineData(D3)]
-    [InlineData(D4)]
-    [InlineData(D5)]
-    public void CommandShiftNumber_OpensSnippingTool(ushort digit)
+    [InlineData(LWin, LShift)]
+    [InlineData(LShift, LWin)]
+    public void CommandShift3_SavesFullScreenOnceInEitherModifierOrder(ushort first, ushort second)
+    {
+        var e = Engine();
+        Press(e, first);
+        Press(e, second);
+
+        RemapResult capture = e.Process(KeyInput.Down(D3), KeySource.Apple);
+        Assert.True(capture.Suppress);
+        Assert.Equal<KeyOutput>([
+            KeyOutput.Up(LShift), KeyOutput.Up(LControl), KeyOutput.Down(LWin),
+            KeyOutput.Down(Snapshot), KeyOutput.Up(Snapshot),
+            KeyOutput.Up(LWin), KeyOutput.Down(LShift), KeyOutput.Down(LControl),
+        ], capture.Keys);
+        Assert.Equal("suppress", Press(e, D3));
+        Assert.Equal("suppress", Release(e, D3));
+        Assert.Contains(KeyOutput.Down(Snapshot), e.Process(KeyInput.Down(D3), KeySource.Apple).Keys);
+    }
+
+    [Theory]
+    [InlineData(D4, MacAction.RectangleSnip)]
+    [InlineData(D5, MacAction.CaptureTools)]
+    public void CommandShiftNumber_StartsTheRequestedCaptureModeOnce(ushort digit, MacAction expected)
     {
         var e = Engine();
         Press(e, LWin);
         Press(e, LShift);
-        Assert.Equal("suppress [LCtrl↑ LWin↓ S↓]", Press(e, digit));
-        Assert.Equal("suppress [S↑ LWin↑ LCtrl↓]", Release(e, digit));
+
+        RemapResult capture = e.Process(KeyInput.Down(digit), KeySource.Apple);
+        Assert.True(capture.Suppress);
+        Assert.Equal(expected, Assert.Single(capture.Actions));
+        Assert.Empty(capture.Keys);
+        Assert.Equal("suppress", Press(e, digit));
+        Assert.Equal("suppress", Release(e, digit));
     }
 
     [Fact]

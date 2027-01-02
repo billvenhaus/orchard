@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using Orchard.Core.Battery;
 using Orchard.Core.Input;
 using Orchard.Core.Settings;
@@ -62,7 +64,7 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
         icon = AppIcon.Tray(Theme.TaskbarIsLight);
 
         input = new InputService(Settings.Keyboard);
-        input.ActionRequested += a => brightness.Change(a == MacAction.BrightnessUp ? 1 : a == MacAction.BrightnessDown ? -1 : 0);
+        input.ActionRequested += OnInputAction;
         input.DevicesChanged += () => ui.Post(_ => ScheduleRescan(), null);
         input.BatteryReport += (name, reading) => ui.Post(_ => OnRawBattery(name, reading), null);
         input.Diagnostic += line => ui.Post(_ => form?.AppendDiagnostic(line), null);
@@ -162,6 +164,38 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
         if (openSettings)
         {
             ShowSettings();
+        }
+    }
+
+    private void OnInputAction(MacAction action)
+    {
+        switch (action)
+        {
+            case MacAction.BrightnessUp:
+                brightness.Change(1);
+                break;
+            case MacAction.BrightnessDown:
+                brightness.Change(-1);
+                break;
+            case MacAction.RectangleSnip:
+                // This URI opens the capture overlay with Rectangle selected independently of the last snip.
+                ui.Post(_ => OpenSnippingTool("ms-screenclip:?clippingMode=Rectangle"), null);
+                break;
+            case MacAction.CaptureTools:
+                ui.Post(_ => OpenSnippingTool("ms-screensketch:"), null);
+                break;
+        }
+    }
+
+    private static void OpenSnippingTool(string uri)
+    {
+        try
+        {
+            using Process? process = Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
+        }
+        catch (Win32Exception ex)
+        {
+            AppLog.Write($"Could not open Snipping Tool: {ex.Message}");
         }
     }
 

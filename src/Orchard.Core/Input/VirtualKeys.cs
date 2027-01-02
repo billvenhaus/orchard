@@ -26,6 +26,7 @@ public static class VirtualKeys
     public const ushort D4 = 0x34;
     public const ushort D5 = 0x35;
     public const ushort A = 0x41;
+    public const ushort F = 0x46;
     public const ushort H = 0x48;
     public const ushort N = 0x4E;
     public const ushort Q = 0x51;
